@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investment Comparator</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0a0a0a, #1b1b1b);
+        color: #f1c40f;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 10px;
+    }
+
+    .container {
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 0 20px rgba(241, 196, 15, 0.5);
+        width: 100%;
+        max-width: 700px;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .plan {
+        margin-bottom: 20px;
+        padding: 20px;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(241, 196, 15, 0.3);
+    }
+
+    .plan h3 {
+        margin-bottom: 15px;
+        text-align: center;
+        color: #f1c40f;
+    }
+
+    .inputs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    input[type="number"] {
+        flex: 1 1 48%;
+        margin: 5px 0;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(241,196,15,0.4);
+        background: rgba(255,255,255,0.05);
+        color: #f1c40f;
+        outline: none;
+        font-weight: bold;
+    }
+
+    input[type="number"]::placeholder {
+        color: rgba(241,196,15,0.7);
+    }
+
+    button {
+        width: 100%;
+        padding: 15px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 12px;
+        background: #f1c40f;
+        color: #000;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 16px;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #e0b90f;
+    }
+
+    .result {
+        margin-top: 25px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.05);
+        padding: 20px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(241,196,15,0.3);
+        overflow-x: auto; /* allow horizontal scroll */
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #f1c40f;
+        min-width: 600px; /* ensure table width doesn't shrink too much */
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid rgba(241,196,15,0.3);
+    }
+
+    th {
+        background: rgba(241,196,15,0.1);
+        font-weight: bold;
+    }
+
+    @media screen and (max-width: 480px) {
+        input[type="number"] {
+            flex: 1 1 100%;
+        }
+        th, td {
+            padding: 8px;
+            font-size: 12px;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>Investment Comparator</h2>
+    
+    <div class="plan">
+        <h3>Investment Plan 1</h3>
+        <div class="inputs">
+            <input type="number" id="investment1" placeholder="Investment Amount" value="502348">
+            <input type="number" id="finalAmount1" placeholder="Final Amount" value="1312500">
+            <input type="number" id="years1" placeholder="Years" value="25">
+        </div>
+    </div>
+
+    <div class="plan">
+        <h3>Investment Plan 2</h3>
+        <div class="inputs">
+            <input type="number" id="investment2" placeholder="Investment Amount" value="400000">
+            <input type="number" id="finalAmount2" placeholder="Final Amount" value="1000000">
+            <input type="number" id="years2" placeholder="Years" value="25">
+        </div>
+    </div>
+
+    <button onclick="compareInvestment()">Compare</button>
+    
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+function compareInvestment() {
+    const bankRate = 0.06; // default 6% bank FD rate
+
+    const plans = [
+        {
+            inv: parseFloat(document.getElementById('investment1').value),
+            final: parseFloat(document.getElementById('finalAmount1').value),
+            years: parseFloat(document.getElementById('years1').value)
+        },
+        {
+            inv: parseFloat(document.getElementById('investment2').value),
+            final: parseFloat(document.getElementById('finalAmount2').value),
+            years: parseFloat(document.getElementById('years2').value)
+        }
+    ];
+
+    let output = `<table>
+        <tr>
+            <th>Plan</th>
+            <th>Your Profit</th>
+            <th>Total Return %</th>
+            <th>Annualized Return %</th>
+            <th>Bank FD (6%) Final Amount</th>
+            <th>Bank FD Profit</th>
+        </tr>`;
+
+    plans.forEach((plan, index) => {
+        const profit = plan.final - plan.inv;
+        const returnPercent = (profit / plan.inv * 100).toFixed(2);
+        const cagr = ((plan.final / plan.inv) ** (1 / plan.years) - 1) * 100;
+
+        const bankFD = plan.inv * (1 + bankRate) ** plan.years;
+        const bankProfit = bankFD - plan.inv;
+
+        output += `
+        <tr>
+            <td>Plan ${index+1}</td>
+            <td>${profit.toLocaleString()}</td>
+            <td>${returnPercent}</td>
+            <td>${cagr.toFixed(2)}</td>
+            <td>${bankFD.toLocaleString()}</td>
+            <td>${bankProfit.toLocaleString()}</td>
+        </tr>`;
+    });
+
+    output += `</table>`;
+
+    document.getElementById('result').innerHTML = output;
+}
+</script>
+</body>
+</html>
